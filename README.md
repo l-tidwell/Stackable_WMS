@@ -1,2 +1,2 @@
 # Stackable_WMS
-Playground for WMS brainstorming and development.
+Web application to increase workflow speed in warehouses
