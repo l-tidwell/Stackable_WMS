@@ -1,2 +1,2 @@
 # Stackable_WMS
-Web application to increase workflow speed in warehouses
+Web application to create even workflow in warehouses
