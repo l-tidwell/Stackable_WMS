@@ -1,13 +1,19 @@
 from __future__ import annotations
 
 from functools import wraps
+from pathlib import Path
 
 from flask import Flask, flash, redirect, session, url_for
 
 from wms_app.services.warehouse import Warehouse
 
 
-app = Flask(__name__)
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+TEMPLATES_DIR = PROJECT_ROOT / "templates"
+STATIC_DIR = PROJECT_ROOT / "static"
+
+
+app = Flask(__name__, template_folder=str(TEMPLATES_DIR), static_folder=str(STATIC_DIR))
 app.config["SECRET_KEY"] = "change-me-in-production"
 
 warehouse = Warehouse("Main Warehouse", 10000)
