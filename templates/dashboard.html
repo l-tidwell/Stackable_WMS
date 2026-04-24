@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Dashboard</h2>
+<div class="grid-4">
+  <div class="stat"><span>Inventory Items</span><strong>{{ stats.inventory_items }}</strong></div>
+  <div class="stat"><span>Shipments</span><strong>{{ stats.shipments }}</strong></div>
+  <div class="stat"><span>Purchase Orders</span><strong>{{ stats.purchase_orders }}</strong></div>
+  <div class="stat"><span>PO Value</span><strong>${{ '%.2f'|format(stats.po_total_value) }}</strong></div>
+</div>
+{% endblock %}

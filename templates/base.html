@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Stackable WMS Web</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <h1>Stackable WMS</h1>
+        {% if warehouse.user_manager.current_user %}
+          <div class="user-meta">
+            <span>{{ warehouse.user_manager.current_user.full_name }} ({{ warehouse.user_manager.current_user.role }})</span>
+            <form action="{{ url_for('logout') }}" method="post">
+              <button type="submit">Logout</button>
+            </form>
+          </div>
+        {% endif %}
+      </div>
+    </header>
+
+    {% if warehouse.user_manager.current_user %}
+      <nav class="nav container">
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('inventory') }}">Inventory</a>
+        <a href="{{ url_for('purchase_orders') }}">Purchase Orders</a>
+        <a href="{{ url_for('shipments') }}">Shipments</a>
+        <a href="{{ url_for('movements') }}">Movements</a>
+        {% if warehouse.user_manager.current_user.role == 'admin' %}
+          <a href="{{ url_for('admin_barcode_map_debug') }}">Admin Debug</a>
+        {% endif %}
+      </nav>
+    {% endif %}
+
+    <main class="container">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="alerts">
+            {% for category, message in messages %}
+              <div class="alert {{ category }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </main>
+    {% block scripts %}{% endblock %}
+  </body>
+</html>

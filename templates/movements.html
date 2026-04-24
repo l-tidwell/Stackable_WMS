@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Stock Movements</h2>
+<section class="card">
+  <p>Showing page {{ page }} ({{ total }} total movements)</p>
+  <table>
+    <thead><tr><th>Timestamp</th><th>SKU</th><th>Previous</th><th>New</th><th>Reason</th><th>User</th></tr></thead>
+    <tbody>
+      {% for m in rows %}
+      <tr>
+        <td>{{ m.timestamp[:19] }}</td>
+        <td>{{ m.item_id }}</td>
+        <td>{{ m.previous_quantity }}</td>
+        <td>{{ m.new_quantity }}</td>
+        <td>{{ m.reason }}</td>
+        <td>{{ m.user_id or 'System' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <div class="pager">
+    {% if has_prev %}
+      <a href="{{ url_for('movements', page=page-1) }}">Previous</a>
+    {% endif %}
+    {% if has_next %}
+      <a href="{{ url_for('movements', page=page+1) }}">Next</a>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

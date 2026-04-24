@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Purchase Orders</h2>
+
+{% if warehouse.user_manager.current_user.role == 'admin' %}
+<section class="card">
+  <h3>Import PO File</h3>
+  <form method="post" action="{{ url_for('import_purchase_orders') }}" enctype="multipart/form-data" class="form-grid">
+    <label>File</label><input type="file" name="po_file" accept=".csv,.json" required>
+    <label>Duplicate Handling</label>
+    <select name="duplicate_mode">
+      <option value="skip">Skip duplicates</option>
+      <option value="update">Update (preserve received quantities)</option>
+      <option value="overwrite">Overwrite existing PO</option>
+    </select>
+    <button type="submit">Import</button>
+  </form>
+</section>
+{% endif %}
+
+<section class="card">
+  <h3>PO Value Summary</h3>
+  <table>
+    <thead><tr><th>PO#</th><th>Vendor</th><th>Status</th><th>SKUs</th><th>PO Total</th></tr></thead>
+    <tbody>
+      {% for row in po_totals %}
+      <tr>
+        <td>{{ row.po.po_number }}</td>
+        <td>{{ row.po.vendor }}</td>
+        <td>{{ row.po.status }}</td>
+        <td>{{ row.po.items|length }}</td>
+        <td>${{ '%.2f'|format(row.po_total) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p><strong>Total Across POs:</strong> ${{ '%.2f'|format(total_across_pos) }}</p>
+</section>
+{% endblock %}

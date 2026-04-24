@@ -1,0 +1,32 @@
+{
+  "ADMIN001": {
+    "user_id": "ADMIN001",
+    "username": "admin",
+    "full_name": "System Administrator",
+    "password_hash": "8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918",
+    "role": "admin",
+    "is_active": true,
+    "created_at": "2026-04-09T11:24:41.872344",
+    "last_login": "2026-04-11T11:11:00.116647"
+  },
+  "USER002": {
+    "user_id": "USER002",
+    "username": "johndoe",
+    "full_name": "John Doe",
+    "password_hash": "c2713b62c903791bdefc5a6a99df04d4330de491bbc7a0ca6a5007337e4a6028",
+    "role": "user",
+    "is_active": true,
+    "created_at": "2026-04-09T11:25:16.024304",
+    "last_login": null
+  },
+  "USER003": {
+    "user_id": "USER003",
+    "username": "warehouse_mgr",
+    "full_name": "Alice Johnson",
+    "password_hash": "1cb677e674653e51e9894a3cdf005899a199dac37ee472842e34cb8ef7f00186",
+    "role": "user",
+    "is_active": true,
+    "created_at": "2026-04-09T11:26:32.779466",
+    "last_login": "2026-04-09T11:26:58.925126"
+  }
+}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Shipments</h2>
+<section class="card">
+  <table>
+    <thead><tr><th>ID</th><th>PO#</th><th>Status</th><th>Expected Units</th><th>Scanned Units</th></tr></thead>
+    <tbody>
+      {% for row in shipment_rows %}
+      <tr>
+        <td><a href="{{ url_for('checkin_detail', shipment_id=row.shipment.shipment_id) }}">{{ row.shipment.shipment_id }}</a></td>
+        <td>{{ row.shipment.po_number or '' }}</td>
+        <td>{{ row.status_label }}</td>
+        <td>{{ row.expected_units }}</td>
+        <td>{{ row.scanned_units }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

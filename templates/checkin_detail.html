@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  .diff-ok   { color: var(--green); }
+  .diff-low  { color: var(--red); }
+  .diff-high { color: var(--yellow); }
+  .card-hidden { display: none; }
+</style>
+<h2>Check-In: {{ shipment.shipment_id }}</h2>
+<p style="color:var(--text-3); font-size:13px; margin-top:-8px; margin-bottom:16px;">
+  {% if shipment.po_number %}PO# {{ shipment.po_number }} &nbsp;|&nbsp;{% endif %}
+  Status: <strong>{{ status_label }}</strong>
+</p>
+
+{% if not is_done %}
+<div class="card" style="margin-bottom:16px;">
+  <div class="card-title">Barcode Scanner</div>
+  <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+    <button type="button" id="scan-btn" class="btn btn-secondary" onclick="startScanner()">
+      📷 Start Camera
+    </button>
+    <span id="scan-status" style="font-size:13px; color:var(--text-3);">
+      Camera off — press Start to scan a barcode
+    </span>
+  </div>
+  <div id="scanner-container" style="display:none; margin-top:14px; position:relative;">
+    <video id="scanner-video"
+      style="width:100%; max-width:480px; border-radius:var(--radius); border:1px solid var(--border); background:#000;"
+      playsinline
+    ></video>
+    <canvas id="scanner-canvas" style="display:none;"></canvas>
+    <button type="button" class="btn btn-sm btn-danger"
+      style="position:absolute; top:8px; right:8px;"
+      onclick="stopScanner()">
+      Stop
+    </button>
+    <div id="scan-feedback"
+      style="margin-top:8px; font-size:13px; font-weight:500; color:var(--green); min-height:20px;">
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="card" style="margin-bottom:16px;">
+  <div class="card-title">Expected Items</div>
+  <table>
+    <thead>
+      <tr>
+        <th>SKU</th>
+        <th>Expected</th>
+        <th>Scanned</th>
+        <th>Difference</th>
+      </tr>
+    </thead>
+    <tbody id="expected-items-body">
+      {% for row in item_rows %}
+      <tr>
+        <td>{{ row.sku }}</td>
+        <td>{{ row.expected }}</td>
+        <td>{{ row.scanned }}</td>
+        <td class="{% if row.diff == 0 %}diff-ok{% elif row.diff < 0 %}diff-low{% else %}diff-high{% endif %}">
+          {% if row.diff > 0 %}+{% endif %}{{ row.diff }}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div id="unexpected-card" class="card {% if not shipment.unexpected_items %}card-hidden{% endif %}" style="margin-bottom:16px;">
+  <div class="card-title">Unexpected Items</div>
+  <table>
+    <thead><tr><th>SKU</th><th>Scanned</th></tr></thead>
+    <tbody id="unexpected-items-body">
+      {% for sku, qty in shipment.unexpected_items.items() %}
+      <tr><td>{{ sku }}</td><td>{{ qty }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if not is_done %}
+<div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:24px;">
+  <form method="post" action="{{ url_for('checkin_scan', shipment_id=shipment.shipment_id) }}">
+    <input type="hidden" name="sku" id="manual-sku-hidden">
+    <div style="display:flex; gap:8px; align-items:center;">
+      <input type="text" name="sku" id="manual-sku-input" placeholder="Enter SKU manually" style="padding:6px 10px; border:1px solid var(--border); border-radius:var(--radius); font-size:14px;">
+      <input type="number" name="qty" value="1" min="1" style="width:64px; padding:6px 10px; border:1px solid var(--border); border-radius:var(--radius); font-size:14px;">
+      <button type="submit" class="btn btn-primary">Add</button>
+    </div>
+  </form>
+
+  <form method="post" action="{{ url_for('checkin_finish', shipment_id=shipment.shipment_id) }}">
+    <button type="submit" class="btn btn-success">Finish Check-In</button>
+  </form>
+</div>
+{% endif %}
+
+<a href="{{ url_for('shipments') }}" style="font-size:13px;">← Back to Shipments</a>
+
+{% if not is_done %}
+<!-- scanner placeholder; scripts block below -->
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if not is_done %}
+<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.18.6/umd/index.min.js"></script>
+<script>
+(function () {
+  const scanEndpoint = '{{ url_for("checkin_scan", shipment_id=shipment.shipment_id) }}';
+  const expectedBody = document.getElementById('expected-items-body');
+  const unexpectedCard = document.getElementById('unexpected-card');
+  const unexpectedBody = document.getElementById('unexpected-items-body');
+
+  let codeReader = null;
+  let scannerActive = false;
+  let scanInFlight = false;
+  let lastScan = '';
+  let lastScanAt = 0;
+  const scanCooldownMs = 1200;
+
+  window.startScanner = function () {
+    if (scannerActive) return;
+
+    const ZXing = window.ZXing;
+    if (!ZXing) {
+      alert('Scanner library failed to load. Check your internet connection.');
+      return;
+    }
+
+    codeReader = new ZXing.BrowserMultiFormatReader();
+    const video = document.getElementById('scanner-video');
+    const container = document.getElementById('scanner-container');
+    const statusEl = document.getElementById('scan-status');
+    const scanBtn = document.getElementById('scan-btn');
+
+    container.style.display = 'block';
+    scanBtn.textContent = '📷 Camera Active';
+    scanBtn.disabled = true;
+    statusEl.textContent = 'Point camera at a barcode...';
+    scannerActive = true;
+
+    codeReader.decodeFromVideoDevice(null, video, function (result) {
+      if (!result) return;
+      const scannedSKU = result.getText().trim().toUpperCase();
+      processScan(scannedSKU);
+    });
+  };
+
+  window.stopScanner = function () {
+    if (codeReader) {
+      codeReader.reset();
+      codeReader = null;
+    }
+    scannerActive = false;
+
+    const container = document.getElementById('scanner-container');
+    const statusEl = document.getElementById('scan-status');
+    const scanBtn = document.getElementById('scan-btn');
+
+    container.style.display = 'none';
+    scanBtn.textContent = '📷 Start Camera';
+    scanBtn.disabled = false;
+    statusEl.textContent = 'Camera off — press Start to scan a barcode';
+  };
+
+  async function processScan(sku) {
+    const now = Date.now();
+    if (!sku) return;
+    if (scanInFlight) return;
+    if (sku === lastScan && now - lastScanAt < scanCooldownMs) return;
+
+    scanInFlight = true;
+    lastScan = sku;
+    lastScanAt = now;
+
+    const feedbackEl = document.getElementById('scan-feedback');
+    feedbackEl.style.color = 'var(--green)';
+    feedbackEl.textContent = 'Scanning: ' + sku + '...';
+
+    try {
+      const response = await fetch(scanEndpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          'Accept': 'application/json'
+        },
+        body: 'sku=' + encodeURIComponent(sku) + '&qty=1'
+      });
+      const data = await response.json();
+
+      if (!response.ok || !data.ok) {
+        feedbackEl.style.color = 'var(--red)';
+        feedbackEl.textContent = 'Error: ' + (data.error || 'scan failed');
+        return;
+      }
+
+      feedbackEl.style.color = 'var(--green)';
+      feedbackEl.textContent = '✓ Scanned: ' + sku;
+      refreshExpectedRows(data.item_rows || []);
+      refreshUnexpectedRows(data.unexpected_items || {});
+    } catch (err) {
+      feedbackEl.style.color = 'var(--red)';
+      feedbackEl.textContent = 'Network error: ' + err.message;
+    } finally {
+      scanInFlight = false;
+      setTimeout(() => {
+        if (feedbackEl.textContent.startsWith('✓')) {
+          feedbackEl.textContent = '';
+        }
+      }, 1200);
+    }
+  }
+
+  function refreshExpectedRows(rows) {
+    if (!expectedBody) return;
+    expectedBody.innerHTML = rows.map((row) => {
+      let color = 'var(--yellow)';
+      if (row.diff === 0) color = 'var(--green)';
+      if (row.diff < 0) color = 'var(--red)';
+      const diffText = (row.diff > 0 ? '+' : '') + row.diff;
+      return '<tr>' +
+        '<td>' + escapeHtml(row.sku) + '</td>' +
+        '<td>' + row.expected + '</td>' +
+        '<td>' + row.scanned + '</td>' +
+        '<td style="color:' + color + ';">' + diffText + '</td>' +
+      '</tr>';
+    }).join('');
+  }
+
+  function refreshUnexpectedRows(unexpectedItems) {
+    if (!unexpectedCard || !unexpectedBody) return;
+    const entries = Object.entries(unexpectedItems);
+
+    if (entries.length === 0) {
+      unexpectedCard.style.display = 'none';
+      unexpectedBody.innerHTML = '';
+      return;
+    }
+
+    unexpectedCard.style.display = '';
+    unexpectedBody.innerHTML = entries.map(([sku, qty]) => (
+      '<tr><td>' + escapeHtml(sku) + '</td><td>' + qty + '</td></tr>'
+    )).join('');
+  }
+
+  function escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+})();
+</script>
+{% endif %}
+{% endblock %}

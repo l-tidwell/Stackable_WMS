@@ -1,0 +1,98 @@
+:root {
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --text: #111827;
+  --muted: #6b7280;
+  --primary: #0f766e;
+  --danger: #b91c1c;
+  --border: #e5e7eb;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Segoe UI", Tahoma, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+.container {
+  width: min(1100px, 92vw);
+  margin: 0 auto;
+}
+.topbar {
+  background: linear-gradient(90deg, #0f766e, #155e75);
+  color: #fff;
+  padding: 0.8rem 0;
+}
+.topbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.topbar h1 { font-size: 1.2rem; margin: 0; }
+.user-meta { display: flex; gap: 0.8rem; align-items: center; }
+.nav {
+  display: flex;
+  gap: 1rem;
+  padding: 0.8rem 0;
+}
+.nav a { color: var(--primary); text-decoration: none; font-weight: 600; }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.narrow { max-width: 420px; margin: 2rem auto; }
+.form-grid {
+  display: grid;
+  gap: 0.55rem;
+}
+input, select, button {
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+}
+button {
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  cursor: pointer;
+}
+button.danger { background: var(--danger); }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.94rem;
+}
+th, td {
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  padding: 0.55rem;
+  vertical-align: top;
+}
+.inline { display: inline-flex; gap: 0.4rem; margin: 0.15rem 0.35rem 0.15rem 0; }
+.alerts { margin-top: 1rem; }
+.alert {
+  padding: 0.65rem 0.8rem;
+  border-radius: 8px;
+  margin-bottom: 0.5rem;
+}
+.alert.success { background: #dcfce7; color: #166534; }
+.alert.error { background: #fee2e2; color: #991b1b; }
+.grid-4 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.8rem;
+}
+.stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem;
+}
+.stat span { color: var(--muted); display: block; }
+.stat strong { font-size: 1.25rem; }
+.pager { display: flex; gap: 1rem; padding-top: 0.8rem; }
+.muted { color: var(--muted); }

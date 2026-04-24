@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Inventory</h2>
+
+{% if warehouse.user_manager.current_user.role == 'admin' %}
+<section class="card">
+  <h3>Add Item</h3>
+  <form method="post" action="{{ url_for('add_inventory_item') }}" class="form-grid">
+    <label>SKU</label><input name="item_id" required>
+    <label>Name</label><input name="name" required>
+    <label>Quantity</label><input name="quantity" type="number" min="0" required>
+    <label>Location</label><input name="location" required>
+    <button type="submit">Save Item</button>
+  </form>
+</section>
+{% else %}
+<p class="muted">Contact an administrator to add inventory items.</p>
+{% endif %}
+
+<section class="card">
+  <h3>Current Inventory</h3>
+  <table>
+    <thead>
+      <tr><th>SKU</th><th>Name</th><th>Qty</th><th>Location</th>{% if warehouse.user_manager.current_user.role == 'admin' %}<th>Actions</th>{% endif %}</tr>
+    </thead>
+    <tbody>
+      {% for item in items %}
+      <tr>
+        <td>{{ item.item_id }}</td>
+        <td>{{ item.name }}</td>
+        <td>{{ item.quantity }}</td>
+        <td>{{ item.location }}</td>
+        {% if warehouse.user_manager.current_user.role == 'admin' %}
+        <td>
+          <form class="inline" method="post" action="{{ url_for('update_inventory_item', item_id=item.item_id) }}">
+            <input name="name" value="{{ item.name }}" required>
+            <input name="quantity" type="number" min="0" value="{{ item.quantity }}" required>
+            <input name="location" value="{{ item.location }}" required>
+            <button type="submit">Update</button>
+          </form>
+          <form class="inline" method="post" action="{{ url_for('delete_inventory_item', item_id=item.item_id) }}" onsubmit="return confirm('Delete {{ item.item_id }}?');">
+            <button type="submit" class="danger">Delete</button>
+          </form>
+        </td>
+        {% endif %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="card">
+    <h2>Barcode Mappings</h2>
+    <p class="muted">Vendor code scanned -> Internal SKU used during check-in.</p>
+    <form action="{{ url_for('admin_barcode_map_sync') }}" method="post" class="inline">
+      <button type="submit">Sync Now</button>
+    </form>
+    <p class="muted">Updates the list from your current Purchase Orders.</p>
+    <p><strong>Total mappings:</strong> {{ total_entries }}</p>
+
+    {% if entries %}
+      <table>
+        <thead>
+          <tr>
+            <th>Vendor Code</th>
+            <th>Internal SKU</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in entries %}
+            <tr>
+              <td>{{ row.vendor_code }}</td>
+              <td>{{ row.sku }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="muted">No barcode mappings are currently loaded. Import purchase orders with item codes to populate this list.</p>
+    {% endif %}
+  </section>
+{% endblock %}
